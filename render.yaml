@@ -1,11 +1,21 @@
 services:
   - type: web
     name: ai-signal-pro
-    runtime: docker
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
     envVars:
       - {key: PROVIDER, value: yahoo}
       - {key: SYMBOL, value: "GC=F"}
+      - {key: BINANCE_SYMBOL, value: "PAXGUSDT"}
       - {key: INTERVAL, value: 15m}
-      - {key: DASHBOARD_PASSWORD, generateValue: true}
+      - {key: ALLOW_SYNTHETIC, value: "true"}
       - {key: DATA_DIR, value: /data}
-    # Add a Render Disk mounted at /data (paid plan) so candles, model and track record survive redeploys.
+      - {key: RETRAIN_HOURS, value: "24"}
+      - {key: LABEL_ATR, value: "1.5"}
+      - {key: HORIZON, value: "24"}
+      - {key: DASHBOARD_PASSWORD, generateValue: true}
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
